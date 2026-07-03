@@ -3,15 +3,21 @@ package a.home.shorturl.service;
 import a.home.shorturl.exception.UrlNotValidException;
 import a.home.shorturl.repository.UrlRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import java.net.URI;
 import java.net.URISyntaxException;
 
 @Service
-@RequiredArgsConstructor
+
 public class NewUrlValidatorService {
-    private static final String MY_DOMAIN = "my-domain.ru";
+    public NewUrlValidatorService(@Value("${domain}") String myDomain, UrlRepository urlRepository) {
+        MY_DOMAIN = myDomain;
+        this.urlRepository = urlRepository;
+    }
+
+    private  final String MY_DOMAIN;
     private final UrlRepository urlRepository;
 
     public void validateExistByShortName(String shortUrl) {
