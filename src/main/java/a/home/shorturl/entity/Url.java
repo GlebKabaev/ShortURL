@@ -17,7 +17,7 @@ public class Url {
     private Long id;
     @Column(name = "full_url")
     private String fullUrl;
-    @Column(name = "short_url")
+    @Column(name = "short_url",unique = true)
     private String shortUrl;
     @Column(name = "expire_date")
     private LocalDate expireDate;

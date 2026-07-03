@@ -1,14 +1,18 @@
 package a.home.shorturl.service;
 
+import a.home.shorturl.dto.UrlCreateRequestDto;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
 @Service
+@RequiredArgsConstructor
 public class ShortUrlService {
-    public String createUrl(){
-
-        // валидация
+    private final NewUrlValidatorService validateNewUrlService;
+    public String createUrl(UrlCreateRequestDto urlDto){
+    validateNewUrlService.validateUrlDomain(urlDto.getFullUrl());
+    validateNewUrlService.validateExistByShortName(urlDto.getShortUrl());
         // репозиторий -> создать
-        // вернкуть шорткат
+        // вернуть шорткат
         return "";
     }
 }

@@ -9,15 +9,13 @@ import java.net.URI;
 import java.net.URISyntaxException;
 
 @Service
-public class ValidateNewUrlService extends UrlValidate {
-    private static final String MY_DOMAIN = "localhost:8080";
-    public ValidateNewUrlService(UrlRepository urlRepository) {
-        super(urlRepository);
-    }
-
+@RequiredArgsConstructor
+public class NewUrlValidatorService {
+    private static final String MY_DOMAIN = "my-domain.ru";
+    private final UrlRepository urlRepository;
 
     public void validateExistByShortName(String shortUrl) {
-        if (this.urlRepository.existsUrlByShortUrl(shortUrl)) {
+        if (urlRepository.existsUrlByShortUrl(shortUrl)) {
             throw new UrlNotValidException("short url name already exist");
         }
     }
