@@ -13,7 +13,7 @@ public class UrlController {
     private final ShortUrlService shortUrlService;
 
     @PostMapping("/api/v1/new")
-    public String createShortUrl(@Valid UrlCreateRequestDto dto) {
+    public String createShortUrl(@Valid @RequestBody UrlCreateRequestDto dto) {
         return shortUrlService.createUrl(dto);
     }
 

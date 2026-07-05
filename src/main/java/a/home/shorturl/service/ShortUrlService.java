@@ -15,7 +15,7 @@ import java.time.LocalDate;
 public class ShortUrlService {
 
     private static final int EXPIRATION_MONTHS = 1;
-    private static final String URL_FORMAT = "https://%s/%s";
+    private static final String URL_FORMAT = "http://%s/%s";
 
     private final NewUrlValidatorService newUrlValidatorService;
     private final RequestUrlValidatorService requestUrlValidatorService;

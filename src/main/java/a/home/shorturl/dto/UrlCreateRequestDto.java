@@ -11,11 +11,12 @@ import lombok.Setter;
 @Setter
 public class UrlCreateRequestDto {
 
-    @NotBlank(message = "Поле Long URL обязательно для заполнения")
+    @NotBlank(message = "Поле обязательно для заполнения")
     @URL(message = "Введите корректный URL-адрес")
     private String fullUrl;
 
     @Size(min = 5, max = 30, message = "Алиас должен содержать от 5 до 30 символов")
+    @NotBlank(message = "Поле обязательно для заполнения")
     @Pattern(
             regexp = "^[a-zA-Z0-9_-]*$",
             message = "Алиас может содержать только латинские буквы, цифры, дефис и нижнее подчеркивание"
