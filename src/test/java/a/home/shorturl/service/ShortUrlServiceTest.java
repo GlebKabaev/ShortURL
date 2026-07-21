@@ -28,6 +28,8 @@ class ShortUrlServiceTest {
     private UrlMapper urlMapper;
     @Mock
     private UrlRepository urlRepository;
+    @Mock
+    private UrlShortener urlShortener;
 
     private ShortUrlService shortUrlService;
 
@@ -40,12 +42,13 @@ class ShortUrlServiceTest {
                 requestUrlValidatorService,
                 urlMapper,
                 urlRepository,
-                domain
+                domain,
+                urlShortener
         );
     }
 
     @Test
-    void createUrl_ShouldSaveUrlAndReturnFormattedString() {
+    void createUrl_ShouldSaveUrlAndReturnFormattedString_WhenShortUrlProvided() {
         UrlCreateRequestDto dto = new UrlCreateRequestDto();
         dto.setFullUrl("https://google.com");
         dto.setShortUrl("googl");
@@ -68,6 +71,52 @@ class ShortUrlServiceTest {
         Url savedUrl = urlCaptor.getValue();
         assertNotNull(savedUrl.getExpireDate());
         assertEquals(LocalDate.now().plusMonths(1), savedUrl.getExpireDate());
+    }
+
+    @Test
+    void createUrl_ShouldGenerateShortUrl_WhenShortUrlNotProvided() {
+        UrlCreateRequestDto dto = new UrlCreateRequestDto();
+        dto.setFullUrl("https://google.com");
+
+        Url mappedUrl = new Url();
+        mappedUrl.setFullUrl(dto.getFullUrl());
+
+        doNothing().when(newUrlValidatorService).validateUrlDomain(dto.getFullUrl());
+        when(urlMapper.dtoToEntity(dto)).thenReturn(mappedUrl);
+        when(urlShortener.generateUniqueUrl()).thenReturn("abcde");
+
+        String result = shortUrlService.createUrl(dto);
+
+        assertEquals("http://test-domain.com/abcde", result);
+
+        ArgumentCaptor<Url> urlCaptor = ArgumentCaptor.forClass(Url.class);
+        verify(urlRepository).save(urlCaptor.capture());
+
+        Url savedUrl = urlCaptor.getValue();
+        assertEquals("abcde", savedUrl.getShortUrl());
+        assertEquals(LocalDate.now().plusMonths(1), savedUrl.getExpireDate());
+    }
+
+    @Test
+    void createUrl_ShouldSetCustomExpiration_WhenExpiresInMonthsProvided() {
+        UrlCreateRequestDto dto = new UrlCreateRequestDto();
+        dto.setFullUrl("https://google.com");
+        dto.setExpiresInMonths(6);
+
+        Url mappedUrl = new Url();
+        mappedUrl.setFullUrl(dto.getFullUrl());
+
+        doNothing().when(newUrlValidatorService).validateUrlDomain(dto.getFullUrl());
+        when(urlMapper.dtoToEntity(dto)).thenReturn(mappedUrl);
+        when(urlShortener.generateUniqueUrl()).thenReturn("abcde");
+
+        shortUrlService.createUrl(dto);
+
+        ArgumentCaptor<Url> urlCaptor = ArgumentCaptor.forClass(Url.class);
+        verify(urlRepository).save(urlCaptor.capture());
+
+        Url savedUrl = urlCaptor.getValue();
+        assertEquals(LocalDate.now().plusMonths(6), savedUrl.getExpireDate());
     }
 
     @Test

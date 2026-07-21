@@ -105,4 +105,26 @@ class UrlIntegrationTest {
                 .andExpect(jsonPath("$.error").value("INVALID_URL"))
                 .andExpect(jsonPath("$.message").value("Short Url is expired"));
     }
+    @Test
+    void createShortUrl_ShouldAutoGenerateShortUrl_WhenNotProvided() throws Exception {
+        UrlCreateRequestDto requestDto = new UrlCreateRequestDto();
+        requestDto.setFullUrl("https://spring.io/projects/spring-boot");
+        requestDto.setExpiresInMonths(3);
+
+        String responseContent = mockMvc.perform(post("/api/v1/new")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(objectMapper.writeValueAsString(requestDto)))
+                .andExpect(status().isOk())
+                .andReturn().getResponse().getContentAsString();
+
+        assertTrue(responseContent.startsWith("http://test-domain.com/"));
+
+        String generatedShortUrl = responseContent.replace("http://test-domain.com/", "");
+        assertEquals(5, generatedShortUrl.length());
+
+        assertTrue(urlRepository.existsUrlByShortUrl(generatedShortUrl));
+        Url savedUrl = urlRepository.findByShortUrl(generatedShortUrl);
+        assertEquals("https://spring.io/projects/spring-boot", savedUrl.getFullUrl());
+        assertEquals(LocalDate.now().plusMonths(3), savedUrl.getExpireDate());
+    }
 }

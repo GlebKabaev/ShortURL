@@ -22,28 +22,40 @@ public class ShortUrlService {
     private final UrlMapper urlMapper;
     private final UrlRepository urlRepository;
     private final String domain;
+    private final UrlShortener urlShortener;
 
     public ShortUrlService(
             NewUrlValidatorService urlValidatorService, RequestUrlValidatorService requestUrlValidatorService,
             UrlMapper urlMapper,
             UrlRepository urlRepository,
-            @Value("${domain}") String domain) {
+            @Value("${domain}") String domain, UrlShortener urlShortener) {
 
         this.newUrlValidatorService = urlValidatorService;
         this.requestUrlValidatorService = requestUrlValidatorService;
         this.urlMapper = urlMapper;
         this.urlRepository = urlRepository;
         this.domain = domain;
+        this.urlShortener = urlShortener;
     }
 
     @Transactional
     public String createUrl(UrlCreateRequestDto urlDto) {
         newUrlValidatorService.validateUrlDomain(urlDto.getFullUrl());
-        newUrlValidatorService.validateExistByShortName(urlDto.getShortUrl());
 
         Url url = urlMapper.dtoToEntity(urlDto);
-        url.setExpireDate(LocalDate.now().plusMonths(EXPIRATION_MONTHS));
 
+        if (urlDto.getShortUrl() == null || urlDto.getShortUrl().isBlank()) {
+            url.setShortUrl(urlShortener.generateUniqueUrl());
+        } else {
+            newUrlValidatorService.validateExistByShortName(urlDto.getShortUrl());
+            url.setShortUrl(urlDto.getShortUrl());
+        }
+
+        int monthsToAdd = urlDto.getExpiresInMonths() != null
+                ? urlDto.getExpiresInMonths()
+                : EXPIRATION_MONTHS;
+
+        url.setExpireDate(LocalDate.now().plusMonths(monthsToAdd));
         urlRepository.save(url);
 
         return String.format(URL_FORMAT, domain, url.getShortUrl());
@@ -56,4 +68,5 @@ public class ShortUrlService {
         requestUrlValidatorService.validateExpDate(url);
         return url.getFullUrl();
     }
+
 }
