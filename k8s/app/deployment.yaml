@@ -21,3 +21,9 @@ spec:
           envFrom:
             - configMapRef:
                 name: spring-app-config
+          env:
+            - name: SPRING_DATASOURCE_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: postgres-secret
+                  key: POSTGRES_PASSWORD
