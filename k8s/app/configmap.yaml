@@ -1,0 +1,9 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: spring-app-config
+data:
+  SPRING_PROFILES_ACTIVE: "docker"
+  SPRING_DATASOURCE_URL: "jdbc:postgresql://postgres:5432/app_database"
+  SPRING_DATASOURCE_USERNAME: "db_user"
+  DOMAIN: "localhost:8080"
